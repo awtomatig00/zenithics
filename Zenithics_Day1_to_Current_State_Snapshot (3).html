@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Zenithics — Day 1 → Current State Snapshot</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --muted: #595959;
+    --rule: #d4d4d4;
+    --accent: #1f4e79;
+    --accent-soft: #e7eef7;
+    --amber: #bf8f00;
+    --amber-soft: #fbe9d6;
+    --red: #c00000;
+    --red-soft: #f4b6b6;
+    --green: #385723;
+    --green-soft: #d5e8d4;
+    --watermark: #f2e6cc;
+    --zebra: #f7f7f7;
+    --ranked: #dae7f0;
+    --bg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 60px 70px;
+  }
+  .cover {
+    text-align: center;
+    padding-top: 100px;
+    padding-bottom: 50px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 40px;
+  }
+  .cover .brand {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 6px;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .cover .title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .cover .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 30px;
+  }
+  .meta {
+    margin-top: 30px;
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+  }
+  .meta td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+  }
+  .meta td:first-child {
+    background: var(--accent-soft);
+    font-weight: 600;
+    width: 33%;
+  }
+  h1 {
+    color: var(--accent);
+    font-size: 24px;
+    font-weight: 700;
+    margin: 50px 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent);
+  }
+  h2 {
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 30px 0 12px;
+  }
+  h3 {
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 700;
+    margin: 22px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  .lead { font-weight: 600; }
+  .toc {
+    background: var(--zebra);
+    padding: 22px 30px;
+    border-radius: 4px;
+    margin-bottom: 30px;
+  }
+  .toc ol {
+    margin: 0;
+    padding-left: 24px;
+  }
+  .toc li {
+    padding: 3px 0;
+    color: var(--ink);
+  }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 18px;
+    font-size: 14px;
+  }
+  table.data th {
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+  }
+  table.data td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  table.data tr:nth-child(even) td { background: var(--zebra); }
+  table.data tr td:first-child.lbl {
+    font-weight: 600;
+    background: var(--accent-soft);
+  }
+  .banner {
+    padding: 16px 20px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    margin: 18px 0 22px;
+    border-radius: 0 4px 4px 0;
+  }
+  .banner.amber { border-color: var(--amber); background: var(--amber-soft); }
+  .banner.red   { border-color: var(--red);   background: var(--red-soft); }
+  .banner.green { border-color: var(--green); background: var(--green-soft); }
+  .banner.watermark { border-color: var(--amber); background: var(--watermark); }
+  .banner .label {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .banner p:last-child { margin-bottom: 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .badge.done       { background: var(--green-soft); color: var(--green); }
+  .badge.partial    { background: var(--amber-soft); color: var(--amber); }
+  .badge.blocked    { background: var(--red-soft); color: var(--red); }
+  .badge.notstarted { background: #f8cbad; color: #993404; }
+  .badge.archived   { background: #e0e0e0; color: #444; }
+  .badge.review     { background: #fff2cc; color: #806000; }
+  .badge.ranked     { background: var(--ranked); color: var(--accent); }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .compare-card {
+    padding: 16px 18px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+  }
+  .compare-card.before { background: var(--red-soft); border-color: #d99494; }
+  .compare-card.after  { background: var(--green-soft); border-color: #94c178; }
+  .compare-card h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .compare-card ul { margin: 0; padding-left: 18px; }
+  .compare-card li { font-size: 14px; margin-bottom: 4px; }
+  .closing {
+    margin-top: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 13px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  .key-num {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .small { font-size: 13px; color: var(--muted); }
+  hr.section {
+    border: none;
+    height: 1px;
+    background: var(--rule);
+    margin: 50px 0 0;
+  }
+  @media print {
+    .page { padding: 30px 40px; }
+    h1 { page-break-after: avoid; }
+    table, .banner { page-break-inside: avoid; }
+    .cover { page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ COVER ============ -->
+  <div class="cover">
+    <div class="brand">ZENITHICS</div>
+    <div class="title">DAY 1 → CURRENT STATE SNAPSHOT</div>
+    <div class="subtitle">Operational transformation summary — forensic repair to integration readiness</div>
+
+    <div class="banner watermark" style="margin: 20px 0;">
+      <div class="label">Document purpose</div>
+      <p>A factual, operationally concrete account of what the Zenithics CRM environment looked like at engagement start, what was discovered, what was changed, what was intentionally left unresolved, and the operational state today. Prepared for leadership review.</p>
+    </div>
+
+    <table class="meta">
+      <tr><td>Prepared by</td><td>AWTOMATIG — Nahid Bin Rafique</td></tr>
+      <tr><td>For</td><td>Ryan Osman, CEO &amp; Founder, Zenithics</td></tr>
+      <tr><td>Engagement scope</td><td>Sales workspace forensic audit (L1) + CRM repair / stabilization (L2) + Layer 2 integration readiness</td></tr>
+      <tr><td>Engagement period</td><td>March 2026 → May 2026 (ongoing)</td></tr>
+      <tr><td>Document date</td><td>1 June 2026</td></tr>
+      <tr><td>Authority</td><td>Operational transformation snapshot. No new architecture proposed in this document.</td></tr>
+      <tr><td>Companion artefacts</td><td>L1 Forensic Audit (2 &amp; 10 Mar 2026), Layer 2 Scoping Pack, Stabilization Execution Report, Integration Readiness Mapping</td></tr>
+    </table>
+  </div>
+
+  <!-- ============ TOC ============ -->
+  <div class="toc">
+    <ol>
+      <li>Executive Summary</li>
+      <li>Day 1 Environment Snapshot</li>
+      <li>Key Audit Findings</li>
+      <li>Structural Changes Made</li>
+      <li>Governance Decisions Introduced</li>
+      <li>What Was Intentionally NOT Fixed</li>
+      <li>Current Operational State</li>
+      <li>Current Remaining Blockers</li>
+      <li>Integration Readiness State</li>
+      <li>Operational Transformation Summary</li>
+    </ol>
+  </div>
+
+  <!-- ============ 1. EXECUTIVE SUMMARY ============ -->
+  <h1>1. Executive Summary</h1>
+
+  <p>At engagement start in March 2026, the Zenithics Sales workspace existed as a passive historical data store rather than a live operational system. The CRM contained <span class="key-num">51</span> deals, most of which were historical, with <span class="key-num">0</span> deals in the active pipeline. Twenty-seven deals carried a partner-as-client contact pattern (Sam Watson / The Agenzy) that masked the real end-client relationships. Forecast logic returned null. Quotes &amp; Invoices was empty and set to USD. Stripe held <span class="key-num">276</span> transaction records that were not linked to any deal. There was no Execution Log, no automations, no MRR visibility, and operational continuity depended on the CEO performing routine triggers manually.</p>
+
+  <p>Over the engagement the workspace was structurally rebuilt: client and partner identity columns were separated, a CRM Status flag was introduced, the forecast formula was repaired, currency was normalised to GBP, the Deals board was reorganised into Active / Won / Lost / Archive groups, an Execution Log board was created and is now actively used, an Operations Tracker board surfaces L2 work with its blocker group at the top, and a parallel governance frame was established to separate audited Layer 1 work from proposed Layer 2 future architecture.</p>
+
+  <p>Most consequentially, the engagement underwent a strategic reframe in mid-May: <strong>future operational integrity is now prioritised over historical perfection</strong>. The platform Ryan actively uses for SEO delivery — Ranked (app.ranked.ai) — was identified as a separate operational truth source from the historical Agenzy deal cohort. Five active Ranked customers absent from Monday CRM were created as the June-forward operational baseline. The Agenzy 27/28 historical mapping question was archived as a closed historical concern rather than a pursued one.</p>
+
+  <p>The current operational maturity level is <strong>Integration-Ready</strong>. The system is no longer a forensic problem; it is a stabilised platform with a clearly documented future-state architecture, an approved Layer 2 scope, a hosted n8n environment, a live client portal, and a defined source-of-truth model across six systems. The remaining work is mechanical execution (test board deletion, Stripe column cutover, label cleanup) and operational rule enforcement from June onward, not foundational repair.</p>
+
+  <!-- ============ 2. DAY 1 ENVIRONMENT SNAPSHOT ============ -->
+  <h1>2. Day 1 Environment Snapshot</h1>
+  <p class="small"><em>The Zenithics Sales workspace as it existed at engagement start, before L1 forensic audit work began.</em></p>
+
+  <h3>Workspace and board state</h3>
+  <ul>
+    <li>Sales workspace (ID 2219031) contained nine sales-side boards plus subitem boards.</li>
+    <li>Boards were populated with historical data but were not driving live operations.</li>
+    <li>A test board (referenced in early notes as "Kallum Playing with") cluttered the workspace.</li>
+    <li>No Execution Log existed.</li>
+    <li>No Operations Tracker existed for engagement work tracking.</li>
+  </ul>
+
+  <h3>CRM condition</h3>
+  <ul>
+    <li>Deals board carried <strong>51 items</strong>, distributed across three groups (Active / Won / Lost). The Active group held <strong>0 items</strong>.</li>
+    <li>Single contact field (<code>deal_contact</code>) used inconsistently — some deals linked to true end-clients, most linked to partners (The Agenzy / Sam Watson).</li>
+    <li>No separation between partner contacts and client contacts.</li>
+    <li>No CRM Status flag indicating which records needed remediation.</li>
+    <li>Two deals had no contact at all (Steven Gillen, Stuart Mitchell Comedy — Dev work).</li>
+  </ul>
+
+  <h3>Pipeline visibility</h3>
+  <ul>
+    <li>Zero active deals meant zero forward visibility on revenue.</li>
+    <li>Forecast Value formula returned null (the <code>deal_close_probability</code> column was rarely populated, and the formula itself was unreliable).</li>
+    <li>No dashboard or view reliably surfaced the current state of the pipeline because no current state existed in the data.</li>
+  </ul>
+
+  <h3>Revenue visibility</h3>
+  <ul>
+    <li>Won revenue baselined at <span class="key-num">£20,850</span> across <span class="key-num">39</span> Won deals.</li>
+    <li>Won profit baselined at <span class="key-num">~£12,971</span> (deal_actual_value sum).</li>
+    <li><span class="key-num">12</span> Lost deals recorded.</li>
+    <li>No CRM-side view of recurring revenue or MRR. Retainers and subscriptions existed in Stripe but were invisible in Monday.</li>
+  </ul>
+
+  <h3>Payment structure</h3>
+  <ul>
+    <li>Quotes &amp; Invoices board existed but held <strong>0 items</strong>.</li>
+    <li>Currency on Quotes &amp; Invoices was set to <strong>USD ($)</strong> while the business operated in GBP.</li>
+    <li>Stripe Invoices Paid board held <span class="key-num">276</span> records.</li>
+    <li>The Amount Paid column on the Stripe board was <strong>Text-typed, not numeric</strong>, breaking any aggregation.</li>
+  </ul>
+
+  <h3>Automation state</h3>
+  <ul>
+    <li>No live automations in the Sales workspace traceable to active business operations.</li>
+    <li>Typeform integration column present on Deals board but state not validated as actively flowing.</li>
+    <li>Stripe and Monday operating independently of each other.</li>
+  </ul>
+
+  <h3>Governance condition</h3>
+  <ul>
+    <li>No documented engagement governance — scope, log, blocker register, or status reporting cadence.</li>
+    <li>No formal separation between historical audited work and future architectural proposals.</li>
+    <li>No execution-logging discipline. API actions and structural changes were not auditable after-the-fact.</li>
+  </ul>
+
+  <h3>Manual dependency &amp; bottlenecks</h3>
+  <ul>
+    <li>CEO acted as the manual trigger for almost every state transition (deal entry, customer creation, payment confirmation, project handoff).</li>
+    <li>No structured intake path for new client requests.</li>
+    <li>Project naming and classification handled ad-hoc.</li>
+    <li>Partner-vs-client tagging not enforced at intake.</li>
+  </ul>
+
+  <!-- ============ 3. KEY AUDIT FINDINGS ============ -->
+  <h1>3. Key Audit Findings</h1>
+  <p class="small"><em>Material discoveries from the L1 forensic audit (2 March 2026, corrected pass 10 March 2026). Findings reflect the structural and data state at the point of audit.</em></p>
+
+  <h3>Counts and revenue</h3>
+  <table class="data">
+    <thead><tr><th style="width:55%">Finding</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Total deals on Deals board</td><td>51</td></tr>
+      <tr><td class="lbl">Won deals</td><td>39</td></tr>
+      <tr><td class="lbl">Lost deals</td><td>12</td></tr>
+      <tr><td class="lbl">Active deals</td><td>0</td></tr>
+      <tr><td class="lbl">Total Won revenue (all-time)</td><td>£20,850</td></tr>
+      <tr><td class="lbl">Total Won profit</td><td>~£12,971</td></tr>
+      <tr><td class="lbl">Stripe transactions (Monday board)</td><td>276</td></tr>
+      <tr><td class="lbl">Quotes &amp; Invoices items</td><td>0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Contact &amp; relationship findings</h3>
+  <ul>
+    <li><strong>Initial finding (2 Mar):</strong> all contact links were considered broken. <strong>Corrected finding (10 Mar):</strong> 49 of 51 deals had contacts, but 27 of those contacts linked to <strong>Sam Watson (The Agenzy) as a partner</strong>, not to the real end-clients.</li>
+    <li>2 deals (Steven Gillen, Stuart Mitchell Comedy — Dev work) carried no contact at all and no Source attribution.</li>
+    <li>1 deal (Baynhams — Website) linked to a different partner — Jack Purdie / ADVRT.</li>
+    <li>The recurring pattern: deal records named the work scope and assigned a partner as the contact, leaving the true client unidentifiable from the CRM record alone.</li>
+  </ul>
+
+  <h3>Structural findings</h3>
+  <ul>
+    <li>Forecast Value formula returned null — neither the formula syntax nor the field references were reliable.</li>
+    <li>No active pipeline visibility — Active group entirely empty.</li>
+    <li>No MRR visibility — recurring revenue lived only in Stripe.</li>
+    <li>Quotes &amp; Invoices currency mismatch (USD vs operational GBP).</li>
+    <li>Stripe Amount Paid column Text-typed, blocking aggregation.</li>
+    <li>Three boards (Deals Stage, Contacts Type, Customers/Partners Type) carried empty-label status entries (legacy artefacts).</li>
+  </ul>
+
+  <h3>Anomalies surfaced</h3>
+  <ul>
+    <li><strong>Charlton Drives &amp; Patio</strong> — Won, £50 deal value, <strong>−£350 actual profit</strong>. PPC engagement where ad spend exceeded fee. Real loss-making deal, not data error.</li>
+    <li>7 Won deals carried no Source attribution.</li>
+    <li>Several deals carried £0 value with no explanation (Baynhams, Steven Gillen at audit time).</li>
+  </ul>
+
+  <h3>Classification summary at audit close</h3>
+  <ul>
+    <li><strong>4 critical issues</strong> — broken forecast, partner-as-client confusion, currency mismatch, payment-field type.</li>
+    <li><strong>7 moderate issues</strong> — empty pipeline, missing MRR, no automation layer, etc.</li>
+    <li><strong>6 architectural improvement areas</strong> — orchestration, intake structure, classification taxonomy, naming convention, notification routing, SLA framework.</li>
+  </ul>
+
+  <!-- ============ 4. STRUCTURAL CHANGES ============ -->
+  <h1>4. Structural Changes Made</h1>
+  <p class="small"><em>Material structural changes executed during the engagement. Each entry: what existed before, what changed, why it mattered.</em></p>
+
+  <table class="data">
+    <thead>
+      <tr>
+        <th style="width:24%">Change</th>
+        <th style="width:25%">Before</th>
+        <th style="width:25%">After</th>
+        <th>Why it matters</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="lbl">Partner Contact column added</td>
+        <td>Single <code>deal_contact</code> field used for both partners and clients</td>
+        <td>Dedicated <code>board_relation_mm2vd87a</code> for partners</td>
+        <td>Enables partner-mediated deal patterns to be recorded without losing end-client identity</td>
+      </tr>
+      <tr>
+        <td class="lbl">Client Contact column repurposed</td>
+        <td>Mixed-use field</td>
+        <td><code>deal_contact</code> is now the Client Contact, separated from Partner</td>
+        <td>End-client identity is now a first-class CRM field</td>
+      </tr>
+      <tr>
+        <td class="lbl">CRM Status flag column created</td>
+        <td>No structured indicator of record cleanliness</td>
+        <td>Status column <code>color_mm2v5f5d</code> with three labels: Needs Client Mapping / Clean / Direct Deal</td>
+        <td>Records needing attention are now surfacable in views and queries; downstream automation can gate on this</td>
+      </tr>
+      <tr>
+        <td class="lbl">Forecast Value formula repaired</td>
+        <td>Formula returned null</td>
+        <td>Live formula: <code>IF(close_probability &gt; 0, deal_value × probability/100, 0)</code></td>
+        <td>Forward pipeline value is now computable; sum across 52 items returns £193.07 (low because Active is empty by design)</td>
+      </tr>
+      <tr>
+        <td class="lbl">Quotes &amp; Invoices currency normalised</td>
+        <td>USD ($)</td>
+        <td>GBP (£) via <code>custom_unit</code></td>
+        <td>Currency now matches business operating currency</td>
+      </tr>
+      <tr>
+        <td class="lbl">Stripe Numbers column added</td>
+        <td>Amount Paid was Text-typed</td>
+        <td>New Numbers column <code>numeric_mm2tkvvk</code> live alongside legacy Text column (cutover pending)</td>
+        <td>Numeric aggregation now possible; final cutover blocked on column-deletion capability</td>
+      </tr>
+      <tr>
+        <td class="lbl">Deals board reorganised</td>
+        <td>3 groups (Active / Won / Lost)</td>
+        <td>5 groups: Active / Won / Lost + ARCHIVE Pre-2026 Won + ARCHIVE Pre-2026 Lost</td>
+        <td>Historical records cleanly separated from live reporting surface</td>
+      </tr>
+      <tr>
+        <td class="lbl">Execution Log board created</td>
+        <td>No audit trail of mutations</td>
+        <td>Board <code>5093766745</code> with structured columns (Date, Area, Type, Impact, Board Affected, Notes)</td>
+        <td>Every API action is now logged and audit-traceable; entries used continuously across sessions</td>
+      </tr>
+      <tr>
+        <td class="lbl">Operations Tracker activated</td>
+        <td>No structured engagement workboard</td>
+        <td>Board <code>5092966039</code> with L2 task groups (System Cleanup / CRM Repair / Data Integrity / Revenue System / Automation Layer) and a Blocker — Ryan Action group at the top</td>
+        <td>Engagement work is visible in Monday, not just in the AWTOMATIG operator's head</td>
+      </tr>
+      <tr>
+        <td class="lbl">Ranked-aligned customer baseline established</td>
+        <td>Customers/Partners had 26 items; 5 active Ranked customers were missing</td>
+        <td>27 items + 5 new records (Conroy Performance, Taxually, DelRancho Pools, Steadfast Drives, FindMySurveyor)</td>
+        <td>Monday CRM now reflects Zenithics' live SEO customer base as the June-forward baseline</td>
+      </tr>
+      <tr>
+        <td class="lbl">2 mis-flagged deals reclassified</td>
+        <td>Steven Gillen + Stuart Mitchell Comedy carried "Needs Client Mapping" with no partner contact</td>
+        <td>Reclassified to "Direct Deal"</td>
+        <td>'Needs Client Mapping' count dropped from 30 to 28; remaining records are all genuinely partner-mediated</td>
+      </tr>
+      <tr>
+        <td class="lbl">Demo pipeline deal created</td>
+        <td>Active group empty; no test record for automation/onboarding</td>
+        <td>Single demo item <code>2935806391</code> in Active group, fully populated schema, clearly labelled DO NOT DELETE</td>
+        <td>Provides a stable test target for any future automation, integration, or onboarding</td>
+      </tr>
+      <tr>
+        <td class="lbl">9-automation dependency map</td>
+        <td>Automation strategy undocumented</td>
+        <td>Documented design artefact (Lead → Deal, Deal Won → Customer, Deal Won → Invoice, Stripe → CRM, stale alerts, etc.)</td>
+        <td>Future automation work has a defined order and dependency tree</td>
+      </tr>
+      <tr>
+        <td class="lbl">Ops Tracker reconciliation</td>
+        <td>Multiple L2/L3 items in mixed Stuck / Working on it states regardless of actual progress</td>
+        <td>6 items closed as Done (orphan deals × 3, forecast, populate active pipeline, Charlton Drives anomaly)</td>
+        <td>Ops Tracker now reflects real progress, not stale design intent</td>
+      </tr>
+      <tr>
+        <td class="lbl">June-forward operational baseline rules</td>
+        <td>No formal rules for new record creation</td>
+        <td>Documented rules: every new customer/deal/contact/invoice carries full schema population at point of creation; Ranked ↔ Monday reconciliation cadence monthly</td>
+        <td>Sets the operational standard from 1 June 2026 onward</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ============ 5. GOVERNANCE DECISIONS ============ -->
+  <h1>5. Governance Decisions Introduced</h1>
+  <p class="small"><em>Operating principles introduced during the engagement. These are the rules that now govern how AWTOMATIG operates against the Zenithics platform.</em></p>
+
+  <h3>Future operational integrity &gt; historical perfection</h3>
+  <p>The mid-May authority shift formalised this as the primary operating principle. Historical ambiguity is recognised, documented, and not pursued when the cost of pursuit exceeds the future-operational value.</p>
+
+  <h3>June-forward operational baseline</h3>
+  <p>From 1 June 2026 onward, all new records (customers, deals, contacts, invoices) are created with full schema population, naming convention, and classification at point of creation. Historical records remain as record-keeping.</p>
+
+  <h3>Archive instead of fabricate</h3>
+  <p>Where end-client identity, source attribution, or other historical data is unknown, the record is archived or flagged as uncertain — never invented. This is enforced as a hard rule applicable to all sessions and all operators.</p>
+
+  <h3>Ranked as operational reference only</h3>
+  <p>Ranked (app.ranked.ai) is treated as a partial operational reference source for active SEO project state. No blind sync. No assumption of historical completeness. Used for: identifying active projects, validating live customers, validating operational status, matching obvious overlap.</p>
+
+  <h3>Layer 1 vs Layer 2 strict separation</h3>
+  <p>Layer 1 = audited engagement work (forensic audit, CRM repair, governance). Layer 2 = proposed future architecture (Portal → n8n → Monday, Stripe-triggered unlocks, SLA framework). The two layers are never merged in status reporting or scope documents.</p>
+
+  <h3>Operational source-of-truth model</h3>
+  <ul>
+    <li>Monday — operational record state (customers, contacts, deals, projects).</li>
+    <li>Stripe — financial truth (invoices, charges, subscription state).</li>
+    <li>Ranked — SEO delivery project state.</li>
+    <li>Portal — client interaction layer.</li>
+    <li>n8n — orchestration (owns no persistent business data).</li>
+    <li>Slack — notification delivery layer.</li>
+  </ul>
+
+  <h3>Stabilisation before orchestration</h3>
+  <p>No automation is built on top of broken data. L1/L2 stabilisation completes (or its items archive per the principle above) before Layer 2 implementation can begin.</p>
+
+  <h3>Execution-logging discipline</h3>
+  <p>Every API mutation is logged to the Execution Log board before or immediately after execution. Read-only audits do not require entries; structural changes do.</p>
+
+  <h3>Parallel migration model</h3>
+  <p>For any future cutover, the existing operating model remains active during transition. Cutover is sequential and reversible, not big-bang.</p>
+
+  <h3>SLA framework — Standard / Priority / Critical</h3>
+  <p>Approved as the operational prioritisation taxonomy. Implementation deliberately lightweight; not contractual SLA enforcement.</p>
+
+  <!-- ============ 6. WHAT WAS INTENTIONALLY NOT FIXED ============ -->
+  <h1>6. What Was Intentionally NOT Fixed</h1>
+
+  <div class="banner watermark">
+    <div class="label">Read this section carefully</div>
+    <p>The items below are <strong>governance decisions, not omissions</strong>. Each was assessed and intentionally archived, flagged, or postponed in accordance with the "future operational integrity &gt; historical perfection" principle. None of these items blocks operational stabilisation or Layer 2 readiness.</p>
+  </div>
+
+  <h3>Agenzy 27/28-deal historical mapping</h3>
+  <p>Twenty-eight deals remain flagged "Needs Client Mapping" — twenty-seven via Sam Watson / The Agenzy, one via Jack Purdie / ADVRT. Twenty-five of these carry an end-client signal in the deal name itself (Stuart Mitchell, Simon Knight Architects, William Deakins, etc.); three do not.</p>
+  <p><strong>Decision:</strong> archived as historical. Cross-referencing against Ranked (the live operational platform) showed only one direct overlap (Play It Green). The two cohorts are operationally disjoint — the Agenzy 28 are historical one-off project work; Ranked customers are ongoing SEO subscribers. The historical mapping question is no longer on the critical path.</p>
+
+  <h3>Source-attribution gaps on 7 Won deals</h3>
+  <p>Seven Won deals carry no Source attribution. Historical revenue is recorded; the originator is not.</p>
+  <p><strong>Decision:</strong> archived. From June onward, Source is a required field at deal creation. Historical records remain as-is.</p>
+
+  <h3>£0 deal-value anomalies (Baynhams, Steven Gillen at audit time)</h3>
+  <p>Several deals carry £0 deal value or actual value with no explanation.</p>
+  <p><strong>Decision:</strong> archived. These are historical record-keeping artefacts.</p>
+
+  <h3>Charlton Drives −£350 anomaly</h3>
+  <p>£50 deal value, −£350 actual profit, PPC engagement closed Mar 2025.</p>
+  <p><strong>Decision:</strong> verified as a real loss-making PPC engagement (ad spend exceeded fee), not a CRM data error. Archived as understood reality.</p>
+
+  <h3>deal_creation_date backfill across 51 records</h3>
+  <p>Most historical deals have an empty <code>deal_creation_date</code> field. The API <code>created_at</code> timestamp is available as a fallback source.</p>
+  <p><strong>Decision:</strong> optional. From June onward, <code>deal_creation_date</code> is required at creation. Historical backfill can be batched in a future session if needed for a specific reporting question.</p>
+
+  <h3>Closed Ranked customers without Monday CRM records</h3>
+  <p>Five Ranked projects in Closed state have no corresponding record in Monday Customers/Partners: Vantage Architecture, PoweringGB, Kent Drives, Steadfast Drives (closed second instance), Play It Green (partial — exists as a Sam Watson deal).</p>
+  <p><strong>Decision:</strong> not created. Closed customers are not part of the active operational baseline. Creating them would add noise without operational value.</p>
+
+  <h3>Stripe historical reconciliation (329 vs 51)</h3>
+  <p>The Stripe board now holds 329 transaction records against 51 deals. A formal reconciliation rule would require defining which Stripe items already correspond to which Deals.</p>
+  <p><strong>Decision:</strong> postponed. Not blocking Layer 2 architecture work. A reconciliation pass is a prerequisite specifically for the Stripe → CRM automation phase, not for the entire engagement.</p>
+
+  <h3>Empty-label status entries on 3 boards</h3>
+  <p>Deals Stage, Contacts Type, and Customers/Partners Type each carry a legacy empty-label entry (label_id 5).</p>
+  <p><strong>Decision:</strong> cosmetic; postponed pending availability of label-management API tooling or a manual UI pass.</p>
+
+  <!-- ============ 7. CURRENT OPERATIONAL STATE ============ -->
+  <h1>7. Current Operational State</h1>
+
+  <h2>7.1 Operational maturity</h2>
+  <p><strong>Integration-Ready.</strong> The system has crossed from "data store with structural gaps" through "stabilised CRM" into "operational platform with documented governance and approved future architecture". The next decisional block is Layer 2 implementation specifics (naming convention, classification taxonomy, SLA thresholds, Slack channel routing), not foundational repair.</p>
+
+  <h2>7.2 CRM condition</h2>
+  <table class="data">
+    <thead><tr><th style="width:35%">Area</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Deals board structure</td><td>5 groups, clear historical vs active separation, schema enforces Partner / Client distinction</td></tr>
+      <tr><td class="lbl">Active pipeline</td><td>1 demo deal in Active group; real deals from June onward (per Option C governance)</td></tr>
+      <tr><td class="lbl">"Needs Client Mapping" count</td><td>28 (down from 30 — all archived as historical, not pursued)</td></tr>
+      <tr><td class="lbl">"Clean" deals</td><td>19</td></tr>
+      <tr><td class="lbl">"Direct Deal" count</td><td>4 (includes 2 reclassified this engagement + 2 historical)</td></tr>
+      <tr><td class="lbl">Contacts board</td><td>28 items, Partner / Client / Lead labels active</td></tr>
+      <tr><td class="lbl">Customers/Partners</td><td>27 items including 5 newly created Ranked-active customers, Client / Partner separation enforced via views</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7.3 Pipeline &amp; forecast condition</h2>
+  <ul>
+    <li>Forecast formula live and returning numeric values.</li>
+    <li>Pipeline forecast = £193.07 (low by design — Active group intentionally empty pending June).</li>
+    <li>Deal Won revenue and profit remain at L1 baseline.</li>
+  </ul>
+
+  <h2>7.4 Payment structure</h2>
+  <ul>
+    <li>Quotes &amp; Invoices board: GBP normalised, schema ready, 0 items (rebuild deferred to Layer 2 Phase 2).</li>
+    <li>Stripe Invoices Paid board: 329 items. Numbers column live, legacy Text column still present (cutover pending).</li>
+    <li>No Stripe ↔ Monday automation live. No MRR view (column creation blocked on current tool surface).</li>
+  </ul>
+
+  <h2>7.5 Logging &amp; reporting state</h2>
+  <ul>
+    <li>Execution Log actively used. Latest entries: 2935852361, 2935865594, 2935889234, 2936496250, 2936494794 (planning artefact).</li>
+    <li>Operations Tracker has 6+ items closed as Done this engagement; remaining items reflect either accurate Stuck status (archived per governance) or Working on it (Layer 2 phased work).</li>
+    <li>Reporting cadence is ad-hoc, anchored to client review checkpoints rather than a recurring schedule.</li>
+  </ul>
+
+  <h2>7.6 Partner / client clarity</h2>
+  <ul>
+    <li>Partner Contact field is operationally live.</li>
+    <li>Client Contact field is operationally live.</li>
+    <li>The Agenzy (Sam Watson) is now correctly recorded as a Partner relationship, not as a client.</li>
+    <li>ADVRT (Jack Purdie) similarly recorded as partner relationship.</li>
+  </ul>
+
+  <h2>7.7 Ranked relationship</h2>
+  <ul>
+    <li>21 Ranked projects identified (11 active, 10 closed).</li>
+    <li>5 missing active customers backfilled into Monday this engagement.</li>
+    <li>Ranked treated as operational reference source — not a sync target.</li>
+    <li>Name-drift between platforms documented (e.g. Monday "Perry's Shades and Groundworks" vs Ranked "Perrys Shades"). External_id-based matching needed for future automated reconciliation.</li>
+  </ul>
+
+  <h2>7.8 Automation readiness</h2>
+  <p>No live automations against the audited Sales workspace. Layer 2 design map is documented. n8n is hosted and operational. No automation is built yet — by intent, not by oversight.</p>
+
+  <!-- ============ 8. BLOCKERS ============ -->
+  <h1>8. Current Remaining Blockers</h1>
+
+  <h2>8.1 Tool-surface blockers</h2>
+  <p>Items below are approved for execution but require API capabilities not exposed in the current session's tool surface. They are queued for a session with full GraphQL access.</p>
+  <table class="data">
+    <thead><tr><th style="width:55%">Item</th><th style="width:15%">Severity</th><th>Path</th></tr></thead>
+    <tbody>
+      <tr><td>Test board deletion (2 boards in Projects workspace)</td><td><span class="badge blocked">Tool</span></td><td>Ryan UI delete (5 min) <em>or</em> next session with delete_board</td></tr>
+      <tr><td>Stripe Amount Paid legacy Text column removal</td><td><span class="badge blocked">Tool</span></td><td>Next session with delete_column</td></tr>
+      <tr><td>MRR tracking column on Customers/Partners</td><td><span class="badge blocked">Tool</span></td><td>Next session with create_column</td></tr>
+      <tr><td>external_id columns on Customers/Partners, Deals, Quotes &amp; Invoices</td><td><span class="badge blocked">Tool</span></td><td>Phase 0 prerequisite for any integration work</td></tr>
+      <tr><td>Empty-label deactivation on 3 boards</td><td><span class="badge blocked">Tool</span></td><td>Cosmetic; next session with label management</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.2 Ryan UI actions</h2>
+  <table class="data">
+    <thead><tr><th style="width:55%">Item</th><th style="width:15%">Severity</th><th>Path</th></tr></thead>
+    <tbody>
+      <tr><td>Impact status label rename on Operations Tracker</td><td><span class="badge review">Cosmetic</span></td><td>Ryan UI, 1 minute</td></tr>
+      <tr><td>Test board deletion (alternative to tool path)</td><td><span class="badge review">Cosmetic</span></td><td>Ryan UI, 2 minutes</td></tr>
+      <tr><td>Charlton Drives — confirm dormant client status (Monday yes, Ranked no)</td><td><span class="badge review">Decision</span></td><td>Ryan judgement</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.3 Optional / non-critical</h2>
+  <ul>
+    <li><code>deal_creation_date</code> backfill across 51 records — optional, not blocking.</li>
+    <li>Stripe historical reconciliation (329 vs 51) — only required ahead of Stripe → CRM automation phase.</li>
+    <li>Closed Ranked customers backfill — only if historical revenue analysis later requires it.</li>
+  </ul>
+
+  <h2>8.4 Future-phase items (not blockers)</h2>
+  <ul>
+    <li>Naming convention specification — Layer 2 Phase 1 decision.</li>
+    <li>Classification taxonomy (service types, partner relationship types) — Layer 2 Phase 1 decision.</li>
+    <li>SLA threshold definitions — Layer 2 Phase 4 decision.</li>
+    <li>Slack channel routing per event type — Layer 2 Phase 4 decision.</li>
+    <li>Stripe metadata convention (carrying <code>monday_item_id</code> at checkout) — Layer 2 Phase 2 prerequisite.</li>
+    <li>Ranked webhook capability confirmation — Layer 2 Phase 4 prerequisite.</li>
+  </ul>
+
+  <!-- ============ 9. INTEGRATION READINESS ============ -->
+  <h1>9. Integration Readiness State</h1>
+
+  <div class="banner green">
+    <div class="label">Overall position</div>
+    <p>The system is now safe for orchestration planning. n8n preparation can begin in a structured phased rollout. Foundational gaps are closed. Outstanding items are sequencing, contract definition, and decision-making — not architectural repair.</p>
+  </div>
+
+  <table class="data">
+    <thead><tr><th style="width:18%">System</th><th style="width:18%">Status</th><th>Reliable assumptions for orchestration planning</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="lbl">Portal</td>
+        <td><span class="badge done">READY</span></td>
+        <td>Live at portal.clientdashboard.co. Confirmed in scope. Intake payload contract to be shared with AWTOMATIG by portal team.</td>
+      </tr>
+      <tr>
+        <td class="lbl">Monday</td>
+        <td><span class="badge partial">PARTIAL</span></td>
+        <td>Schema clean. Partner/Client separation enforced. Forecast live. Currency normalised. Customer baseline established. <strong>Outstanding</strong>: external_id columns on three boards, MRR flag, Stripe Text column cutover.</td>
+      </tr>
+      <tr>
+        <td class="lbl">Stripe</td>
+        <td><span class="badge partial">PARTIAL</span></td>
+        <td>Financial source of truth confirmed. <strong>Outstanding</strong>: metadata convention (<code>monday_item_id</code> at checkout) undefined; legacy Text column on Monday Stripe board not yet retired.</td>
+      </tr>
+      <tr>
+        <td class="lbl">Ranked</td>
+        <td><span class="badge review">NEEDS REVIEW</span></td>
+        <td>Operational reference role confirmed. <strong>Outstanding</strong>: webhook capability vs polling cadence to be confirmed with vendor; external_id mapping to be set up.</td>
+      </tr>
+      <tr>
+        <td class="lbl">Slack</td>
+        <td><span class="badge done">READY</span></td>
+        <td>Confirmed as notification channel. <strong>Outstanding</strong>: specific channel routing per event type to be defined.</td>
+      </tr>
+      <tr>
+        <td class="lbl">n8n</td>
+        <td><span class="badge done">READY</span></td>
+        <td>Hosted and operational. <strong>Outstanding</strong>: credential management policy + source-tagging convention to prevent feedback loops.</td>
+      </tr>
+      <tr>
+        <td class="lbl">Governance layer</td>
+        <td><span class="badge done">READY</span></td>
+        <td>Layer 1 / Layer 2 separation enforced. Execution Log discipline operational. Source-of-truth model documented. SLA framework approved. June-forward baseline rules documented.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Reliable assumptions now in place for Layer 2 planning</h3>
+  <ul>
+    <li>Monday is the operational source of truth for customer / deal / contact / project state.</li>
+    <li>Stripe is the financial source of truth.</li>
+    <li>Ranked is the operational reference for active SEO project state.</li>
+    <li>n8n is the orchestration layer; it persists no business data.</li>
+    <li>Slack is the notification delivery layer.</li>
+    <li>Portal is the client interaction layer.</li>
+    <li>Historical Agenzy mapping is not pursued; June-forward baseline is the operational reality.</li>
+    <li>Every mutation is audit-logged.</li>
+  </ul>
+
+  <!-- ============ 10. TRANSFORMATION SUMMARY ============ -->
+  <h1>10. Operational Transformation Summary</h1>
+
+  <p class="lead">What changed from Day 1 to now?</p>
+
+  <div class="twocol">
+    <div class="compare-card before">
+      <h4>Day 1 — March 2026</h4>
+      <ul>
+        <li>Passive historical CRM data store</li>
+        <li>0 active deals visible</li>
+        <li>27 deals with partner-as-client confusion</li>
+        <li>Forecast returning null</li>
+        <li>USD currency on GBP business</li>
+        <li>Text-typed Amount Paid column</li>
+        <li>Stripe and Monday operating separately</li>
+        <li>No Execution Log; no audit trail</li>
+        <li>No engagement workboard</li>
+        <li>No automation strategy</li>
+        <li>No source-of-truth model</li>
+        <li>Manual triggers for every state transition</li>
+        <li>No future-state architecture</li>
+      </ul>
+    </div>
+    <div class="compare-card after">
+      <h4>Current — May 2026</h4>
+      <ul>
+        <li>Stabilised operational platform, integration-ready</li>
+        <li>Active pipeline reset to June-forward baseline; demo deal in place</li>
+        <li>Partner Contact and Client Contact columns enforce identity separation</li>
+        <li>Forecast formula live and returning values</li>
+        <li>GBP normalised across billing structures</li>
+        <li>Numbers-typed Amount Paid live (cutover pending)</li>
+        <li>Source-of-truth model documented across six systems</li>
+        <li>Execution Log active; every mutation auditable</li>
+        <li>Operations Tracker live with L2 task structure</li>
+        <li>9-automation dependency map documented; Layer 2 phased plan approved</li>
+        <li>Future operational integrity prioritised over historical perfection</li>
+        <li>Manual dependency reduced via planned Portal → n8n → Monday orchestration</li>
+        <li>Layer 2 architecture scoped, approved, and ready for phased implementation</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Operationally</h3>
+  <p>Zenithics moved from a CEO-dependent, ambiguity-blocked CRM into a structured, governance-enforced platform with a documented June-forward operational standard. Day-to-day operational continuity is no longer single-person-dependent at the data layer; the structures are in place for a future orchestration layer to absorb routine triggers.</p>
+
+  <h3>Structurally</h3>
+  <p>Every named structural problem identified at L1 either has a defined resolution executed against it (forecast formula, currency, Partner/Client separation, customer baseline, CRM Status flag, Execution Log) or has been explicitly archived as historical-ambiguity-not-pursued (Agenzy 28, source-attribution gaps, £0 deal anomalies, Charlton Drives loss-making PPC). No structural problem is in an undefined state.</p>
+
+  <h3>Strategically</h3>
+  <p>The engagement evolved through three distinct phases:</p>
+  <ol>
+    <li><strong>Forensic repair</strong> (L1, March 2026) — discover what's broken and document it.</li>
+    <li><strong>Governance stabilisation</strong> (L2 active, March–May 2026) — separate Layer 1 from Layer 2, establish execution logging, set up the operational workboard, repair the most-fixable structural gaps, and reframe historical ambiguity as archived rather than pursued.</li>
+    <li><strong>Integration readiness</strong> (current state, 1 June 2026) — system is now stable enough that Layer 2 implementation can be planned with reliable assumptions: source-of-truth model, customer baseline, governance rules, and a documented Layer 2 phased rollout.</li>
+  </ol>
+
+  <p>The engagement is no longer a repair project. It is a platform that is ready to be extended.</p>
+
+  <div class="closing">— End of Snapshot —</div>
+
+</div>
+</body>
+</html>
