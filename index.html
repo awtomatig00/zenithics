@@ -229,7 +229,7 @@
   <div class="cover">
     <div class="brand">ZENITHICS</div>
     <div class="title">DAY 1 → CURRENT STATE SNAPSHOT</div>
-    <div class="subtitle">Operational transformation summary — forensic repair to integration readiness</div>
+    <div class="subtitle">Operational transformation summary — forensic repair to automation readiness</div>
 
     <div class="banner watermark" style="margin: 20px 0;">
       <div class="label">Document purpose</div>
@@ -239,9 +239,9 @@
     <table class="meta">
       <tr><td>Prepared by</td><td>AWTOMATIG — Nahid Bin Rafique</td></tr>
       <tr><td>For</td><td>Ryan Osman, CEO &amp; Founder, Zenithics</td></tr>
-      <tr><td>Engagement scope</td><td>Sales workspace forensic audit (L1) + CRM repair / stabilization (L2) + Layer 2 integration readiness</td></tr>
-      <tr><td>Engagement period</td><td>March 2026 → May 2026 (ongoing)</td></tr>
-      <tr><td>Document date</td><td>1 June 2026</td></tr>
+      <tr><td>Engagement scope</td><td>Sales workspace forensic audit (L1) + CRM repair / stabilization (L2) + Phase 0 blocker removal + Layer 2 automation readiness</td></tr>
+      <tr><td>Engagement period</td><td>March 2026 → June 2026 (ongoing)</td></tr>
+      <tr><td>Document date</td><td>3 June 2026</td></tr>
       <tr><td>Authority</td><td>Operational transformation snapshot. No new architecture proposed in this document.</td></tr>
       <tr><td>Companion artefacts</td><td>L1 Forensic Audit (2 &amp; 10 Mar 2026), Layer 2 Scoping Pack, Stabilization Execution Report, Integration Readiness Mapping</td></tr>
     </table>
@@ -257,9 +257,10 @@
       <li>Governance Decisions Introduced</li>
       <li>What Was Intentionally NOT Fixed</li>
       <li>Current Operational State</li>
-      <li>Current Remaining Blockers</li>
+      <li>Phase 0 Execution Completion</li>
       <li>Integration Readiness State</li>
       <li>Operational Transformation Summary</li>
+      <li>Next Approval Request &amp; Execution Steps</li>
     </ol>
   </div>
 
@@ -272,7 +273,7 @@
 
   <p>Most consequentially, the engagement underwent a strategic reframe in mid-May: <strong>future operational integrity is now prioritised over historical perfection</strong>. The platform Ryan actively uses for SEO delivery — Ranked (app.ranked.ai) — was identified as a separate operational truth source from the historical Agenzy deal cohort. Five active Ranked customers absent from Monday CRM were created as the June-forward operational baseline. The Agenzy 27/28 historical mapping question was archived as a closed historical concern rather than a pursued one.</p>
 
-  <p>The current operational maturity level is <strong>Integration-Ready</strong>. The system is no longer a forensic problem; it is a stabilised platform with a clearly documented future-state architecture, an approved Layer 2 scope, a hosted n8n environment, a live client portal, and a defined source-of-truth model across six systems. The remaining work is mechanical execution (test board deletion, Stripe column cutover, label cleanup) and operational rule enforcement from June onward, not foundational repair.</p>
+  <p>The current operational maturity level is <strong>Integration-Ready / Automation-Ready</strong>. Phase 0 blocker removal is now complete: external ID infrastructure has been added across the core boards, Customers/Partners now has MRR and segmentation fields, Stripe payment values have been migrated into a numeric revenue column, and revenue aggregation is now possible. The system is no longer a forensic problem; it is a stabilised platform with a clearly documented future-state architecture, an approved Layer 2 scope, a hosted n8n environment, a live client portal, and a defined source-of-truth model across six systems. The only remaining manual action is deletion of the old sandbox board from the Projects workspace; label cleanup is cosmetic and deferred.</p>
 
   <!-- ============ 2. DAY 1 ENVIRONMENT SNAPSHOT ============ -->
   <h1>2. Day 1 Environment Snapshot</h1>
@@ -437,10 +438,22 @@
         <td>Currency now matches business operating currency</td>
       </tr>
       <tr>
-        <td class="lbl">Stripe Numbers column added</td>
-        <td>Amount Paid was Text-typed</td>
-        <td>New Numbers column <code>numeric_mm2tkvvk</code> live alongside legacy Text column (cutover pending)</td>
-        <td>Numeric aggregation now possible; final cutover blocked on column-deletion capability</td>
+        <td class="lbl">Stripe Numbers column migrated</td>
+        <td>Amount Paid was Text-typed and could not be summed</td>
+        <td><code>numeric_mm2tkvvk</code> now contains migrated numeric Amount Paid values across 336 / 336 Stripe records</td>
+        <td>Stripe revenue can now be aggregated, validated, and used in dashboards; validated numeric total is £84,320.84</td>
+      </tr>
+      <tr>
+        <td class="lbl">external_id infrastructure created</td>
+        <td>No stable integration identifier existed for cross-system sync</td>
+        <td><code>external_id</code> created on Deals, Customers/Partners, and Quotes &amp; Invoices</td>
+        <td>Prevents duplicate creation and prepares Monday for Stripe, n8n, Portal, and future external-system mapping</td>
+      </tr>
+      <tr>
+        <td class="lbl">MRR and account segmentation fields created</td>
+        <td>Customers/Partners had no MRR, client type, or retention health structure</td>
+        <td><code>monthly_recurring_revenue_gbp</code>, <code>client_type</code>, and <code>retention_status</code> live on Customers/Partners</td>
+        <td>Enables MRR visibility, account health reporting, client segmentation, and automation routing</td>
       </tr>
       <tr>
         <td class="lbl">Deals board reorganised</td>
@@ -584,7 +597,7 @@
   <h1>7. Current Operational State</h1>
 
   <h2>7.1 Operational maturity</h2>
-  <p><strong>Integration-Ready.</strong> The system has crossed from "data store with structural gaps" through "stabilised CRM" into "operational platform with documented governance and approved future architecture". The next decisional block is Layer 2 implementation specifics (naming convention, classification taxonomy, SLA thresholds, Slack channel routing), not foundational repair.</p>
+  <p><strong>Integration-Ready / Automation-Ready.</strong> The system has crossed from "data store with structural gaps" through "stabilised CRM" into "operational platform with documented governance and approved future architecture". The next decisional block is Layer 2 implementation specifics (naming convention, classification taxonomy, SLA thresholds, Slack channel routing), not foundational repair.</p>
 
   <h2>7.2 CRM condition</h2>
   <table class="data">
@@ -609,9 +622,9 @@
 
   <h2>7.4 Payment structure</h2>
   <ul>
-    <li>Quotes &amp; Invoices board: GBP normalised, schema ready, 0 items (rebuild deferred to Layer 2 Phase 2).</li>
-    <li>Stripe Invoices Paid board: 329 items. Numbers column live, legacy Text column still present (cutover pending).</li>
-    <li>No Stripe ↔ Monday automation live. No MRR view (column creation blocked on current tool surface).</li>
+    <li>Quotes &amp; Invoices board: GBP normalised, schema ready, <code>external_id</code> created, 0 items (rebuild deferred to Layer 2 Phase 2).</li>
+    <li>Stripe Invoices Paid board: 336 items migrated into the numeric Amount Paid column. Validated numeric revenue total: <strong>£84,320.84</strong>. Legacy Text column preserved for audit safety.</li>
+    <li>No Stripe ↔ Monday automation live yet. MRR structure is now live on Customers/Partners and ready for dashboard and automation use.</li>
   </ul>
 
   <h2>7.5 Logging &amp; reporting state</h2>
@@ -634,61 +647,87 @@
     <li>21 Ranked projects identified (11 active, 10 closed).</li>
     <li>5 missing active customers backfilled into Monday this engagement.</li>
     <li>Ranked treated as operational reference source — not a sync target.</li>
-    <li>Name-drift between platforms documented (e.g. Monday "Perry's Shades and Groundworks" vs Ranked "Perrys Shades"). External_id-based matching needed for future automated reconciliation.</li>
+    <li>Name-drift between platforms documented (e.g. Monday "Perry's Shades and Groundworks" vs Ranked "Perrys Shades"). External_id-based matching infrastructure is now available for future automated reconciliation.</li>
   </ul>
 
   <h2>7.8 Automation readiness</h2>
   <p>No live automations against the audited Sales workspace. Layer 2 design map is documented. n8n is hosted and operational. No automation is built yet — by intent, not by oversight.</p>
 
-  <!-- ============ 8. BLOCKERS ============ -->
-  <h1>8. Current Remaining Blockers</h1>
+  <!-- ============ 8. PHASE 0 EXECUTION COMPLETION ============ -->
+  <h1>8. Phase 0 Execution Completion</h1>
 
-  <h2>8.1 Tool-surface blockers</h2>
-  <p>Items below are approved for execution but require API capabilities not exposed in the current session's tool surface. They are queued for a session with full GraphQL access.</p>
+  <div class="banner green">
+    <div class="label">Phase 0 status</div>
+    <p><strong>Execution complete.</strong> The previously listed tool-surface blockers have now been substantially removed. The workspace is no longer blocked at schema level and can move into L2 automation planning and controlled activation.</p>
+  </div>
+
+  <h2>8.1 Boards modified</h2>
   <table class="data">
-    <thead><tr><th style="width:55%">Item</th><th style="width:15%">Severity</th><th>Path</th></tr></thead>
+    <thead><tr><th style="width:25%">Board</th><th style="width:20%">Board ID</th><th>Change completed</th></tr></thead>
     <tbody>
-      <tr><td>Test board deletion (2 boards in Projects workspace)</td><td><span class="badge blocked">Tool</span></td><td>Ryan UI delete (5 min) <em>or</em> next session with delete_board</td></tr>
-      <tr><td>Stripe Amount Paid legacy Text column removal</td><td><span class="badge blocked">Tool</span></td><td>Next session with delete_column</td></tr>
-      <tr><td>MRR tracking column on Customers/Partners</td><td><span class="badge blocked">Tool</span></td><td>Next session with create_column</td></tr>
-      <tr><td>external_id columns on Customers/Partners, Deals, Quotes &amp; Invoices</td><td><span class="badge blocked">Tool</span></td><td>Phase 0 prerequisite for any integration work</td></tr>
-      <tr><td>Empty-label deactivation on 3 boards</td><td><span class="badge blocked">Tool</span></td><td>Cosmetic; next session with label management</td></tr>
+      <tr><td class="lbl">Deals</td><td>1550034267</td><td>1 column created: <code>external_id</code></td></tr>
+      <tr><td class="lbl">Customers/Partners</td><td>1550034261</td><td>4 columns created: <code>external_id</code>, <code>monthly_recurring_revenue_gbp</code>, <code>client_type</code>, <code>retention_status</code></td></tr>
+      <tr><td class="lbl">Quotes &amp; Invoices</td><td>1760435140</td><td>1 column created: <code>external_id</code></td></tr>
+      <tr><td class="lbl">Stripe Invoices Paid</td><td>1774846722</td><td>336 items migrated from legacy text amount into numeric Amount Paid column</td></tr>
+      <tr><td class="lbl">Execution Log</td><td>5093766745</td><td>Phase 0 execution entry logged and closed</td></tr>
     </tbody>
   </table>
 
-  <h2>8.2 Ryan UI actions</h2>
+  <h2>8.2 Columns created</h2>
   <table class="data">
-    <thead><tr><th style="width:55%">Item</th><th style="width:15%">Severity</th><th>Path</th></tr></thead>
+    <thead><tr><th style="width:30%">Column title</th><th style="width:24%">Column ID</th><th style="width:24%">Board</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>Impact status label rename on Operations Tracker</td><td><span class="badge review">Cosmetic</span></td><td>Ryan UI, 1 minute</td></tr>
-      <tr><td>Test board deletion (alternative to tool path)</td><td><span class="badge review">Cosmetic</span></td><td>Ryan UI, 2 minutes</td></tr>
-      <tr><td>Charlton Drives — confirm dormant client status (Monday yes, Ranked no)</td><td><span class="badge review">Decision</span></td><td>Ryan judgement</td></tr>
+      <tr><td class="lbl">external_id</td><td><code>text_mm3ybwyk</code></td><td>Deals</td><td><span class="badge done">Live</span></td></tr>
+      <tr><td class="lbl">external_id</td><td><code>text_mm3y8qkx</code></td><td>Customers/Partners</td><td><span class="badge done">Live</span></td></tr>
+      <tr><td class="lbl">external_id</td><td><code>text_mm3yv3v8</code></td><td>Quotes &amp; Invoices</td><td><span class="badge done">Live</span></td></tr>
+      <tr><td class="lbl">monthly_recurring_revenue_gbp</td><td><code>numeric_mm3y7nez</code></td><td>Customers/Partners</td><td><span class="badge done">Live</span></td></tr>
+      <tr><td class="lbl">client_type</td><td><code>color_mm3yf49q</code></td><td>Customers/Partners</td><td><span class="badge done">Live — 7 labels</span></td></tr>
+      <tr><td class="lbl">retention_status</td><td><code>color_mm3y56xp</code></td><td>Customers/Partners</td><td><span class="badge done">Live — 4 labels</span></td></tr>
     </tbody>
   </table>
 
-  <h2>8.3 Optional / non-critical</h2>
+  <h2>8.3 Stripe numeric migration</h2>
+  <table class="data">
+    <thead><tr><th style="width:45%">Metric</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Items processed</td><td>336 / 336</td></tr>
+      <tr><td class="lbl">Data source</td><td>Legacy text column <code>text_mkm5k212</code></td></tr>
+      <tr><td class="lbl">Target column</td><td><code>numeric_mm2tkvvk</code> — Amount Paid / Numbers</td></tr>
+      <tr><td class="lbl">Validated sum</td><td><strong>£84,320.84</strong></td></tr>
+      <tr><td class="lbl">Data loss</td><td>None — legacy text column preserved</td></tr>
+      <tr><td class="lbl">Zero-value items</td><td>2 — correct £0 Stripe records</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.4 Remaining blockers after Phase 0</h2>
+  <table class="data">
+    <thead><tr><th style="width:55%">Item</th><th style="width:15%">Status</th><th>Path</th></tr></thead>
+    <tbody>
+      <tr><td>Sandbox board deletion — "Kallum Playing with" (ID 1768644307)</td><td><span class="badge review">Manual</span></td><td>Ryan UI action: Projects workspace → board settings → Delete board. Estimated 2 minutes. No production data risk.</td></tr>
+      <tr><td>Empty label cleanup (legacy empty label_id 5 on 3 boards)</td><td><span class="badge review">Deferred</span></td><td>Cosmetic. Requires Ryan approval before deactivation to avoid touching live item labels.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.5 Automations now unlocked</h2>
   <ul>
-    <li><code>deal_creation_date</code> backfill across 51 records — optional, not blocking.</li>
-    <li>Stripe historical reconciliation (329 vs 51) — only required ahead of Stripe → CRM automation phase.</li>
-    <li>Closed Ranked customers backfill — only if historical revenue analysis later requires it.</li>
+    <li><strong>Stripe → Monday match:</strong> <code>external_id</code> on Deals enables future Stripe customer / invoice ID lookup without duplicate records.</li>
+    <li><strong>MRR dashboard:</strong> <code>monthly_recurring_revenue_gbp</code> enables account-level recurring revenue rollup.</li>
+    <li><strong>Stripe revenue aggregation:</strong> <code>numeric_mm2tkvvk</code> now returns a validated sum of <strong>£84,320.84</strong>.</li>
+    <li><strong>Client segmentation:</strong> <code>client_type</code> and <code>retention_status</code> enable filtered views, automation routing, and account health reporting.</li>
   </ul>
 
-  <h2>8.4 Future-phase items (not blockers)</h2>
-  <ul>
-    <li>Naming convention specification — Layer 2 Phase 1 decision.</li>
-    <li>Classification taxonomy (service types, partner relationship types) — Layer 2 Phase 1 decision.</li>
-    <li>SLA threshold definitions — Layer 2 Phase 4 decision.</li>
-    <li>Slack channel routing per event type — Layer 2 Phase 4 decision.</li>
-    <li>Stripe metadata convention (carrying <code>monday_item_id</code> at checkout) — Layer 2 Phase 2 prerequisite.</li>
-    <li>Ranked webhook capability confirmation — Layer 2 Phase 4 prerequisite.</li>
-  </ul>
+  <h2>8.6 Manual action remaining for Ryan</h2>
+  <div class="banner amber">
+    <div class="label">Ryan action required</div>
+    <p>Delete the old sandbox board: <strong>Kallum Playing with</strong>. Path: monday.com → Projects workspace → board settings (⋮) → Delete board. Estimated time: 2 minutes. This is the only practical manual blocker left from Phase 0.</p>
+  </div>
 
   <!-- ============ 9. INTEGRATION READINESS ============ -->
   <h1>9. Integration Readiness State</h1>
 
   <div class="banner green">
     <div class="label">Overall position</div>
-    <p>The system is now safe for orchestration planning. n8n preparation can begin in a structured phased rollout. Foundational gaps are closed. Outstanding items are sequencing, contract definition, and decision-making — not architectural repair.</p>
+    <p>The system is now safe for orchestration planning and controlled automation activation. n8n preparation can begin in a structured phased rollout. Foundational schema gaps are closed. Outstanding items are sequencing, payload contract definition, manual sandbox-board deletion, and Ryan approval for cosmetic label cleanup — not architectural repair.</p>
   </div>
 
   <table class="data">
@@ -702,12 +741,12 @@
       <tr>
         <td class="lbl">Monday</td>
         <td><span class="badge partial">PARTIAL</span></td>
-        <td>Schema clean. Partner/Client separation enforced. Forecast live. Currency normalised. Customer baseline established. <strong>Outstanding</strong>: external_id columns on three boards, MRR flag, Stripe Text column cutover.</td>
+        <td>Schema clean. Partner/Client separation enforced. Forecast live. Currency normalised. Customer baseline established. <code>external_id</code>, MRR, client segmentation, and retention status fields are live. <strong>Outstanding</strong>: sandbox board deletion and optional label cleanup.</td>
       </tr>
       <tr>
         <td class="lbl">Stripe</td>
         <td><span class="badge partial">PARTIAL</span></td>
-        <td>Financial source of truth confirmed. <strong>Outstanding</strong>: metadata convention (<code>monday_item_id</code> at checkout) undefined; legacy Text column on Monday Stripe board not yet retired.</td>
+        <td>Financial source of truth confirmed. Stripe Amount Paid values have been migrated into a numeric Monday column with validated total of £84,320.84. <strong>Outstanding</strong>: metadata convention (<code>monday_item_id</code> / Stripe customer or invoice external reference) for future checkout and reconciliation flows.</td>
       </tr>
       <tr>
         <td class="lbl">Ranked</td>
@@ -769,21 +808,21 @@
       </ul>
     </div>
     <div class="compare-card after">
-      <h4>Current — May 2026</h4>
+      <h4>Current — 3 June 2026</h4>
       <ul>
         <li>Stabilised operational platform, integration-ready</li>
         <li>Active pipeline reset to June-forward baseline; demo deal in place</li>
         <li>Partner Contact and Client Contact columns enforce identity separation</li>
         <li>Forecast formula live and returning values</li>
         <li>GBP normalised across billing structures</li>
-        <li>Numbers-typed Amount Paid live (cutover pending)</li>
+        <li>Numbers-typed Amount Paid migrated across 336 Stripe records; validated total £84,320.84</li>
         <li>Source-of-truth model documented across six systems</li>
         <li>Execution Log active; every mutation auditable</li>
         <li>Operations Tracker live with L2 task structure</li>
         <li>9-automation dependency map documented; Layer 2 phased plan approved</li>
         <li>Future operational integrity prioritised over historical perfection</li>
         <li>Manual dependency reduced via planned Portal → n8n → Monday orchestration</li>
-        <li>Layer 2 architecture scoped, approved, and ready for phased implementation</li>
+        <li>Layer 2 architecture scoped, Phase 0 blockers removed, and ready for controlled automation implementation</li>
       </ul>
     </div>
   </div>
@@ -803,6 +842,47 @@
   </ol>
 
   <p>The engagement is no longer a repair project. It is a platform that is ready to be extended.</p>
+
+
+  <!-- ============ 11. NEXT STEPS ============ -->
+  <h1>11. Next Approval Request &amp; Execution Steps</h1>
+
+  <div class="banner green">
+    <div class="label">Approval requested</div>
+    <p>AWTOMATIG recommends moving from Phase 0 blocker removal into <strong>L2 Activation Phase 1: CRM Integrity + Automation Readiness</strong>. The goal is to prepare clean operational inputs before any live automation is switched on.</p>
+  </div>
+
+  <h2>11.1 Immediate approval items</h2>
+  <table class="data">
+    <thead><tr><th style="width:45%">Decision</th><th style="width:20%">Owner</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Delete sandbox board "Kallum Playing with"</td><td>Ryan</td><td>Final workspace cleanup; no production data risk</td></tr>
+      <tr><td class="lbl">Approve cosmetic empty-label cleanup</td><td>Ryan</td><td>Improves operator clarity; deferred unless Ryan approves</td></tr>
+      <tr><td class="lbl">Approve L2 Phase 1 execution</td><td>Ryan + AWTOMATIG</td><td>Moves project from infrastructure readiness into controlled operational activation</td></tr>
+    </tbody>
+  </table>
+
+  <h2>11.2 Proposed next execution sequence</h2>
+  <table class="data">
+    <thead><tr><th style="width:20%">Step</th><th style="width:35%">Workstream</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td class="lbl">Step 1</td><td>CRM Integrity Pass</td><td>Validate June-forward customers, active deals, client contacts, partner contacts, and source fields</td></tr>
+      <tr><td class="lbl">Step 2</td><td>Revenue Structure Pass</td><td>Prepare Quotes &amp; Invoices for live use and define Stripe ↔ Monday matching rules</td></tr>
+      <tr><td class="lbl">Step 3</td><td>n8n Payload Contract</td><td>Define exact fields required for Portal → n8n → Monday record creation</td></tr>
+      <tr><td class="lbl">Step 4</td><td>Automation Build — Sandbox/Demo</td><td>Use the demo deal and controlled test records to verify logic without affecting production records</td></tr>
+      <tr><td class="lbl">Step 5</td><td>Controlled Live Activation</td><td>Activate one workflow at a time: Lead/Intake → Deal, Deal Won → Customer, Deal Won → Invoice, Stripe → CRM status update</td></tr>
+      <tr><td class="lbl">Step 6</td><td>Dashboard &amp; Reporting</td><td>Build MRR, revenue, pipeline, unpaid invoice, and account health reporting views</td></tr>
+    </tbody>
+  </table>
+
+  <h2>11.3 Next automation candidates</h2>
+  <ul>
+    <li><strong>Portal / intake → Monday Deal:</strong> create a deal with required customer, source, service type, and external_id fields.</li>
+    <li><strong>Deal Won → Customer / Invoice:</strong> create or update customer, create invoice entry, and prepare payment status tracking.</li>
+    <li><strong>Stripe paid → Monday update:</strong> match payment using external_id or agreed metadata and update invoice/customer revenue fields.</li>
+    <li><strong>Retention monitoring:</strong> use retention_status to flag At Risk / Paused accounts for management review.</li>
+  </ul>
+
 
   <div class="closing">— End of Snapshot —</div>
 
